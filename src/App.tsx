@@ -30,6 +30,7 @@ type View = 'dashboard' | 'modules' | 'module-detail' | 'interview-prep' | 'role
 
 export default function App() {
   const [currentView, setCurrentView] = useState<View>('dashboard');
+  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [selectedModule, setSelectedModule] = useState<Module | null>(null);
   const [selectedRole, setSelectedRole] = useState<RolePrep | null>(null);
   const [mockQuestion, setMockQuestion] = useState<{q: string, a: string} | null>(null);
@@ -108,7 +109,10 @@ export default function App() {
 
   const SidebarItem = ({ icon: Icon, label, view, active }: { icon: any, label: string, view: View, active: boolean }) => (
     <button 
-      onClick={() => setCurrentView(view)}
+      onClick={() => {
+        setCurrentView(view);
+        setIsSidebarOpen(false);
+      }}
       className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200 ${
         active 
           ? 'bg-emerald-50 text-emerald-700 font-medium' 
@@ -121,17 +125,41 @@ export default function App() {
   );
 
   return (
-    <div className="flex min-h-screen bg-zinc-50 text-zinc-900 font-sans">
+    <div className="flex min-h-screen bg-zinc-50 text-zinc-900 font-sans relative">
+      {/* Mobile Overlay */}
+      <AnimatePresence>
+        {isSidebarOpen && (
+          <motion.div 
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onClick={() => setIsSidebarOpen(false)}
+            className="fixed inset-0 bg-black/20 backdrop-blur-sm z-40 lg:hidden"
+          />
+        )}
+      </AnimatePresence>
+
       {/* Sidebar */}
-      <aside className="w-64 border-r border-zinc-200 bg-white p-6 flex flex-col gap-8 sticky top-0 h-screen overflow-y-auto">
-        <div className="flex items-center gap-3 px-2">
-          <div className="w-10 h-10 bg-emerald-600 rounded-xl flex items-center justify-center text-white shadow-lg shadow-emerald-200">
-            <GraduationCap size={24} />
+      <aside className={`
+        fixed lg:sticky top-0 left-0 z-50 h-screen w-64 border-r border-zinc-200 bg-white p-6 flex flex-col gap-8 transition-transform duration-300 ease-in-out
+        ${isSidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'}
+      `}>
+        <div className="flex items-center justify-between lg:justify-start gap-3 px-2">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 bg-emerald-600 rounded-xl flex items-center justify-center text-white shadow-lg shadow-emerald-200">
+              <GraduationCap size={24} />
+            </div>
+            <div>
+              <h1 className="font-bold text-sm leading-tight">Workday HCM</h1>
+              <p className="text-[10px] text-zinc-400 uppercase tracking-wider font-semibold">Coach Pro</p>
+            </div>
           </div>
-          <div>
-            <h1 className="font-bold text-sm leading-tight">Workday HCM</h1>
-            <p className="text-[10px] text-zinc-400 uppercase tracking-wider font-semibold">Coach Pro</p>
-          </div>
+          <button 
+            onClick={() => setIsSidebarOpen(false)}
+            className="lg:hidden p-2 hover:bg-zinc-100 rounded-lg text-zinc-500"
+          >
+            <ArrowLeft size={20} />
+          </button>
         </div>
 
         <nav className="flex flex-col gap-1">
@@ -159,7 +187,26 @@ export default function App() {
       </aside>
 
       {/* Main Content */}
-      <main className="flex-1 p-10 max-w-6xl mx-auto w-full">
+      <main className="flex-1 flex flex-col min-w-0">
+        {/* Mobile Header */}
+        <header className="lg:hidden h-16 bg-white border-b border-zinc-200 px-4 flex items-center justify-between sticky top-0 z-30">
+          <div className="flex items-center gap-3">
+            <div className="w-8 h-8 bg-emerald-600 rounded-lg flex items-center justify-center text-white">
+              <GraduationCap size={18} />
+            </div>
+            <span className="font-bold text-sm">Workday Coach</span>
+          </div>
+          <button 
+            onClick={() => setIsSidebarOpen(true)}
+            className="p-2 hover:bg-zinc-100 rounded-lg flex flex-col gap-1"
+          >
+            <div className="w-6 h-0.5 bg-zinc-600 rounded-full" />
+            <div className="w-6 h-0.5 bg-zinc-600 rounded-full" />
+            <div className="w-6 h-0.5 bg-zinc-600 rounded-full" />
+          </button>
+        </header>
+
+        <div className="p-4 md:p-10 max-w-6xl mx-auto w-full">
         <AnimatePresence mode="wait">
           {currentView === 'dashboard' && (
             <motion.div 
@@ -168,13 +215,13 @@ export default function App() {
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -20 }}
             >
-              <div className="flex justify-between items-center mb-10">
+              <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-6 mb-10">
                 <div>
-                  <h2 className="text-3xl font-bold text-zinc-900 tracking-tight">Welcome back, Coach!</h2>
-                  <p className="text-zinc-500 mt-1">Ready to master Workday HCM today?</p>
+                  <h2 className="text-2xl md:text-3xl font-bold text-zinc-900 tracking-tight">Welcome back, Coach!</h2>
+                  <p className="text-zinc-500 mt-1 text-sm md:text-base">Ready to master Workday HCM today?</p>
                 </div>
-                <div className="flex gap-3">
-                  <div className="bg-white border border-zinc-200 p-3 rounded-2xl flex items-center gap-3">
+                <div className="flex gap-3 w-full sm:w-auto">
+                  <div className="bg-white border border-zinc-200 p-3 rounded-2xl flex items-center gap-3 flex-1 sm:flex-none">
                     <div className="w-10 h-10 bg-amber-50 text-amber-600 rounded-xl flex items-center justify-center">
                       <Trophy size={20} />
                     </div>
@@ -324,20 +371,20 @@ export default function App() {
                 <span className="text-sm font-medium">Back to Modules</span>
               </button>
 
-              <div className="flex justify-between items-start mb-8">
+              <div className="flex flex-col sm:flex-row justify-between items-start gap-6 mb-8">
                 <div className="flex gap-4 items-center">
-                  <div className="w-14 h-14 bg-emerald-50 text-emerald-600 rounded-2xl flex items-center justify-center">
+                  <div className="w-14 h-14 bg-emerald-50 text-emerald-600 rounded-2xl flex items-center justify-center shrink-0">
                     <selectedModule.icon size={28} />
                   </div>
                   <div>
-                    <h2 className="text-3xl font-bold text-zinc-900">{selectedModule.title}</h2>
+                    <h2 className="text-2xl md:text-3xl font-bold text-zinc-900">{selectedModule.title}</h2>
                     <div className="flex gap-2 mt-1">
                       <Badge variant="info">Module</Badge>
                       <Badge>15-20 mins</Badge>
                     </div>
                   </div>
                 </div>
-                <div className="flex gap-2">
+                <div className="flex gap-2 w-full sm:w-auto">
                   <button 
                     onClick={() => toggleBookmark(selectedModule.id)}
                     className={`p-3 rounded-xl border transition-all ${bookmarks.includes(selectedModule.id) ? 'bg-amber-50 border-amber-200 text-amber-600' : 'bg-white border-zinc-200 text-zinc-400 hover:text-zinc-900'}`}
@@ -346,7 +393,7 @@ export default function App() {
                   </button>
                   <button 
                     onClick={() => toggleProgress(selectedModule.id)}
-                    className={`flex items-center gap-2 px-6 py-3 rounded-xl font-bold transition-all ${progress[selectedModule.id] ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-zinc-900 text-white hover:bg-zinc-800'}`}
+                    className={`flex-1 sm:flex-none flex items-center justify-center gap-2 px-6 py-3 rounded-xl font-bold transition-all ${progress[selectedModule.id] ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-zinc-900 text-white hover:bg-zinc-800'}`}
                   >
                     {progress[selectedModule.id] ? <><CheckCircle2 size={18} /> Completed</> : 'Mark as Complete'}
                   </button>
@@ -505,14 +552,14 @@ export default function App() {
                 <span className="text-sm font-medium">Back to Roles</span>
               </button>
 
-              <div className="mb-10 flex justify-between items-end">
+              <div className="mb-10 flex flex-col sm:flex-row justify-between items-start sm:items-end gap-6">
                 <div>
-                  <h2 className="text-3xl font-bold text-zinc-900">{selectedRole.role}</h2>
-                  <p className="text-zinc-500 mt-2 max-w-3xl">{selectedRole.overview}</p>
+                  <h2 className="text-2xl md:text-3xl font-bold text-zinc-900">{selectedRole.role}</h2>
+                  <p className="text-zinc-500 mt-2 max-w-3xl text-sm md:text-base">{selectedRole.overview}</p>
                 </div>
                 <button 
                   onClick={() => startMockInterview(selectedRole)}
-                  className="flex items-center gap-2 px-6 py-3 bg-zinc-900 text-white rounded-xl font-bold hover:bg-zinc-800 transition-all shadow-lg shadow-zinc-200"
+                  className="w-full sm:w-auto flex items-center justify-center gap-2 px-6 py-3 bg-zinc-900 text-white rounded-xl font-bold hover:bg-zinc-800 transition-all shadow-lg shadow-zinc-200"
                 >
                   <Play size={18} fill="currentColor" /> Start Mock Simulator
                 </button>
@@ -697,9 +744,9 @@ export default function App() {
                   ))}
                 </div>
 
-                <div className="mt-10 flex justify-between">
-                  <button className="text-zinc-400 font-bold hover:text-zinc-900 transition-colors">Skip Question</button>
-                  <button className="px-8 py-3 bg-emerald-600 text-white rounded-2xl font-bold hover:bg-emerald-700 transition-colors shadow-lg shadow-emerald-100">Next Question</button>
+                <div className="mt-10 flex flex-col sm:flex-row justify-between gap-4">
+                  <button className="text-zinc-400 font-bold hover:text-zinc-900 transition-colors order-2 sm:order-1">Skip Question</button>
+                  <button className="w-full sm:w-auto px-8 py-3 bg-emerald-600 text-white rounded-2xl font-bold hover:bg-emerald-700 transition-colors shadow-lg shadow-emerald-100 order-1 sm:order-2">Next Question</button>
                 </div>
               </Card>
             </motion.div>
@@ -864,19 +911,19 @@ export default function App() {
                     </AnimatePresence>
                   </Card>
 
-                  <div className="flex gap-4 mt-10">
+                  <div className="flex flex-col sm:flex-row gap-4 mt-10 w-full max-w-lg">
                     <button 
                       onClick={() => {
                         setMockQuestion(null);
                         setShowMockAnswer(false);
                       }}
-                      className="px-8 py-3 rounded-xl border border-zinc-200 font-bold hover:bg-zinc-50 transition-colors"
+                      className="w-full sm:flex-1 px-8 py-3 rounded-xl border border-zinc-200 font-bold hover:bg-zinc-50 transition-colors"
                     >
                       Change Role
                     </button>
                     <button 
                       onClick={() => selectedRole && startMockInterview(selectedRole)}
-                      className="px-8 py-3 rounded-xl bg-emerald-600 text-white font-bold hover:bg-emerald-700 transition-colors shadow-lg shadow-emerald-100 flex items-center gap-2"
+                      className="w-full sm:flex-1 px-8 py-3 rounded-xl bg-emerald-600 text-white font-bold hover:bg-emerald-700 transition-colors shadow-lg shadow-emerald-100 flex items-center justify-center gap-2"
                     >
                       Next Question <Play size={16} />
                     </button>
@@ -927,6 +974,7 @@ export default function App() {
             </motion.div>
           )}
         </AnimatePresence>
+        </div>
       </main>
     </div>
   );
